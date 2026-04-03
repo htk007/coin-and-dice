@@ -1,6 +1,8 @@
 import lottie, { AnimationItem } from '@ohos/lottie';
 import Logger from '../utils/Logger';
 import { generateSecureRandomNumber } from '../utils/Utils';
+import { SensorUtils } from '../utils/SensorUtils';
+import { VibrationUtils } from '../utils/VibrationUtils';
 
 @Component
 export struct CoinFlipComponent {
@@ -9,6 +11,20 @@ export struct CoinFlipComponent {
   private canvasRenderingContext: CanvasRenderingContext2D = new CanvasRenderingContext2D();
   private animateName: string = 'coin';
   private animateItem: AnimationItem | null = null;
+  @Prop @Watch('onShake') shakeTrigger: number;
+
+  private onShake() {
+    this.flipCoin();
+  }
+
+  private flipCoin() {
+    this.showCoinResult = false;
+    VibrationUtils.triggerTickVibration();
+    this.animateItem?.goToAndPlay(0, true);
+    const rand = generateSecureRandomNumber(1, 2)
+    const rounded = Math.round(rand);
+    this.isHeadCoin = rounded === 1;
+  }
 
   build() {
     Stack() {
@@ -21,11 +37,7 @@ export struct CoinFlipComponent {
           this.cleanupAnimation();
         })
         .onClick(() => {
-          this.showCoinResult = false;
-          this.animateItem?.goToAndPlay(0, true);
-          const rand = generateSecureRandomNumber(1, 2)
-          const rounded = Math.round(rand);
-          this.isHeadCoin = rounded === 1;
+          this.flipCoin();
         });
       if (this.showCoinResult) {
         Image(this.isHeadCoin ? $r('app.media.ic_coin_head') : $r('app.media.ic_coin_tail'))
@@ -56,6 +68,7 @@ export struct CoinFlipComponent {
 
       this.animateItem.addEventListener('complete', () => {
         this.showCoinResult = true;
+        VibrationUtils.triggerThudVibration();
       });
     } catch (error) {
       Logger.error(`Error loading Lottie animation: ${error}`);
