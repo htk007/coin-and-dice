@@ -1,6 +1,8 @@
 import lottie, { AnimationItem } from '@ohos/lottie';
 import Logger from '../utils/Logger';
 import { generateSecureRandomNumber } from '../utils/Utils';
+import { SensorUtils } from '../utils/SensorUtils';
+import { VibrationUtils } from '../utils/VibrationUtils';
 
 @Component
 export struct DiceComponent {
@@ -9,6 +11,13 @@ export struct DiceComponent {
   private canvasRenderingContext: CanvasRenderingContext2D = new CanvasRenderingContext2D();
   private animateName: string = 'dice';
   private animateItem: AnimationItem | null = null;
+  @Prop @Watch('onShake') shakeTrigger: number;
+
+  private onShake() {
+    this.clearTimeOutId();
+    this.rollDice();
+    this.setTimeOut();
+  }
 
   build() {
     Stack() {
@@ -36,6 +45,7 @@ export struct DiceComponent {
    * Generate random number to go to as animation frame.
    */
   private rollDice() {
+    VibrationUtils.triggerTickVibration();
     this.animateItem?.goToAndPlay(0, true);
     let diceNumber: number = generateSecureRandomNumber(0, 5); // 0 to 5
     const rounded = Math.round(diceNumber);
@@ -48,6 +58,7 @@ export struct DiceComponent {
   private setTimeOut() {
     this.timeoutId = setTimeout(() => {
       this.animateItem?.goToAndStop(this.frameToShow, true);
+      VibrationUtils.triggerThudVibration();
       this.clearTimeOutId();
     }, 1800);
   }
