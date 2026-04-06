@@ -1,14 +1,24 @@
 import lottie, { AnimationItem } from '@ohos/lottie';
+import vibrator from '@ohos.vibrator';
 import Logger from '../utils/Logger';
 import { generateSecureRandomNumber } from '../utils/Utils';
 
 @Component
 export struct DiceComponent {
+  @Prop @Watch('onShakeTrigger') shakeTrigger: number;
   private timeoutId: number | null = null;
   private frameToShow: number = -1;
   private canvasRenderingContext: CanvasRenderingContext2D = new CanvasRenderingContext2D();
   private animateName: string = 'dice';
   private animateItem: AnimationItem | null = null;
+
+  private onShakeTrigger() {
+    if (this.shakeTrigger > 0) {
+      this.clearTimeOutId();
+      this.rollDice();
+      this.setTimeOut();
+    }
+  }
 
   build() {
     Stack() {
@@ -19,8 +29,8 @@ export struct DiceComponent {
         .onDisAppear(() => {
           this.cleanupAnimation();
         })
-        .width('180px')
-        .height('180px')
+        .width('180vp')
+        .height('180vp')
     }
     .alignContent(Alignment.Center)
     .onClick(() => {
@@ -28,8 +38,8 @@ export struct DiceComponent {
       this.rollDice();
       this.setTimeOut();
     })
-    .width('466px')
-    .height('466px')
+    .width('100%')
+    .height('100%')
   }
 
   /**
@@ -37,6 +47,11 @@ export struct DiceComponent {
    */
   private rollDice() {
     this.animateItem?.goToAndPlay(0, true);
+    try {
+      vibrator.startVibration({ type: 'time', duration: 50 }, { id: 0, usage: 'touch' });
+    } catch (e) {
+      Logger.error(`Failed to vibrate on start: ${e}`);
+    }
     let diceNumber: number = generateSecureRandomNumber(0, 5); // 0 to 5
     const rounded = Math.round(diceNumber);
     this.frameToShow = rounded * 6 + 1; // Start frame of that dice face
@@ -49,6 +64,11 @@ export struct DiceComponent {
     this.timeoutId = setTimeout(() => {
       this.animateItem?.goToAndStop(this.frameToShow, true);
       this.clearTimeOutId();
+      try {
+        vibrator.startVibration({ type: 'time', duration: 100 }, { id: 0, usage: 'touch' });
+      } catch (e) {
+        Logger.error(`Failed to vibrate on complete: ${e}`);
+      }
     }, 1800);
   }
 
