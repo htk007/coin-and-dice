@@ -18,6 +18,7 @@ experiences. Through simple interactions like coin flips and dice rolls, it high
 - Make quick yes/no decisions with a coin flip
 - Roll dice for games or fun
 - Demo randomization and animations in apps
+- Shake to flip/roll with haptic feedback
 
 # Tech Stack
 
@@ -30,6 +31,8 @@ experiences. Through simple interactions like coin flips and dice rolls, it high
     - `@kit.CryptoArchitectureKit`
     - `@kit.PerformanceAnalysisKit`
     - `@ohos/lottie`
+    - `@ohos.sensor`
+    - `@ohos.vibrator`
 
 # Directory Structure
 
